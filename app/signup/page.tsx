@@ -1,0 +1,9 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+export default function Signup() {
+const [name,setName]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[country,setCountry]=useState("Cameroon"),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");const supabase=createClient();const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,country},emailRedirectTo:`${window.location.origin}/auth/callback`}});setBusy(false);setMessage(error?error.message:"Account request submitted. Check your email to confirm your account.");}
+ return <main className="container" style={{maxWidth:480,paddingTop:45}}><Link href="/" className="brand">← ZARA GCE ACADEMY</Link><div className="card" style={{marginTop:20}}><h1>Create your account</h1><p className="muted">Join the learning community.</p><form onSubmit={submit}><label>Full name</label><input className="field" required value={name} onChange={e=>setName(e.target.value)}/><label>Email</label><input className="field" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/><label>Password (at least 8 characters)</label><input className="field" type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/><p className="muted">New accounts default to student after email verification. Tutor applications are reviewed and approved separately by the academy.</p><label>Country</label><input className="field" value={country} onChange={e=>setCountry(e.target.value)}/><button className="btn" disabled={busy}>{busy?"Creating...":"Create account"}</button></form>{message&&<p style={{marginTop:14}}>{message}</p>}<p className="muted">Already registered? <Link href="/login">Log in</Link></p></div></main>;
+}
